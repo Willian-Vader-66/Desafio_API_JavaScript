@@ -209,6 +209,26 @@ describe('Orders API', () => {
     );
   });
 
+  it('should return 404 when updating a non-existent order', async () => {
+    const response = await request(app)
+      .put('/order/non-existent-order')
+      .send({
+        numeroPedido: 'non-existent-order',
+        valorTotal: 15000,
+        dataCriacao: '2023-07-20T12:24:11.5299601+00:00',
+        items: [
+          {
+            idItem: '9999',
+            quantidadeItem: 3,
+            valorItem: 5000
+          }
+        ]
+      });
+
+    expect(response.status).toBe(404);
+    expect(response.body.message).toBe('Order not found');
+  });
+
   it('should delete an order', async () => {
     await Order.create({
       orderId: validPayload.numeroPedido,
@@ -228,5 +248,20 @@ describe('Orders API', () => {
 
     expect(response.status).toBe(204);
     expect(orderInDatabase).toBeNull();
+  });
+
+  it('should return 404 when deleting a non-existent order', async () => {
+    const response = await request(app).delete('/order/non-existent-order');
+
+    expect(response.status).toBe(404);
+    expect(response.body.message).toBe('Order not found');
+  });
+
+  it('should return 404 for an unknown route', async () => {
+    const response = await request(app).get('/unknown-route');
+
+    expect(response.status).toBe(404);
+    expect(response.body.message).toBe('Route not found');
+    expect(response.body.details).toContain('Cannot GET /unknown-route');
   });
 });
